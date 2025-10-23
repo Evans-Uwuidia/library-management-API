@@ -2,7 +2,25 @@ const Book = require('../models/bookModel.js');
 
 const getAllBooks = async (req, res) => {
   try {
-    const book = await Book.find();
+    console.log(req.query);
+    //Excluding properties that are not part of the book object.The properties are price, ratings, author, isbn, publishedDate title.
+    const excludeFieds = ['sort', 'page', 'limit', 'fields'];
+
+    const queryObj = { ...req.query };
+
+    excludeFieds.forEach((el) => {
+      delete queryObj[el];
+    });
+
+    console.log(queryObj);
+    // Advance filtering
+    let queryStr = JSON.stringify(queryObj);
+    queryStr = queryStr.replace(/\b(gte|gt|lte)\b/g, (match) => `$${match}`);
+    const parsedQuery = JSON.parse(queryStr);
+    console.log(parsedQuery);
+
+    const book = await Book.find(parsedQuery);
+
     res.status(200).json({
       message: 'success',
       data: {
@@ -47,7 +65,7 @@ const getBook = async (req, res) => {
   } catch (error) {
     res.status(404).json({
       status: 'fail',
-      message: 'book not found',
+      message: error.message,
     });
   }
 };
@@ -74,7 +92,7 @@ const updateBook = async (req, res) => {
 
 const deleteBook = async (req, res) => {
   try {
-    const book = await Book.findByIdAndDelete(req.params.id);
+    await Book.findByIdAndDelete(req.params.id);
     res.status(204).json({
       status: 'success',
       data: null,
