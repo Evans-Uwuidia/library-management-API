@@ -12,20 +12,38 @@ const getAllBooks = async (req, res) => {
       delete queryObj[el];
     });
 
-    console.log(queryObj);
+    // console.log(queryObj);
     // Advance filtering
     let queryStr = JSON.stringify(queryObj);
+    console.log(queryStr);
     queryStr = queryStr.replace(/\b(gte|gt|lte)\b/g, (match) => `$${match}`);
+    // console.log(queryStr);
     const parsedQuery = JSON.parse(queryStr);
     console.log(parsedQuery);
 
-    const book = await Book.find(parsedQuery);
+    let query = Book.find(parsedQuery);
+    console.log(query);
+    //SORTING LOGIC
+    if (req.query.sort) {
+      const sortBy = req.query.sort.split(',').join(' ');
+      console.log(sortBy);
+      query = query.sort(sortBy);
+      // console.log(query);
+    } else {
+      query = query.sort('-publishedDate');
+    }
+
+    //LIMITING FIELDS
+    if (req.query.fields) {
+    }
+
+    const books = await query;
 
     res.status(200).json({
       message: 'success',
       data: {
-        count: book.length,
-        book,
+        count: books.length,
+        books,
       },
     });
   } catch (error) {
@@ -38,11 +56,11 @@ const getAllBooks = async (req, res) => {
 
 const createBook = async (req, res) => {
   try {
-    const book = await Book.create(req.body);
+    const books = await Book.create(req.body);
     res.status(201).json({
       status: 'success',
       data: {
-        book,
+        books,
       },
     });
   } catch (error) {
@@ -55,11 +73,11 @@ const createBook = async (req, res) => {
 
 const getBook = async (req, res) => {
   try {
-    const book = await Book.findById(req.params.id);
+    const books = await Book.findById(req.params.id);
     res.status(200).json({
       status: 'success',
       data: {
-        book,
+        books,
       },
     });
   } catch (error) {
@@ -72,14 +90,14 @@ const getBook = async (req, res) => {
 
 const updateBook = async (req, res) => {
   try {
-    const book = await Book.findByIdAndUpdate(req.params.id, req.body, {
+    const books = await Book.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true,
     });
     res.status(200).json({
       status: 'success',
       data: {
-        book,
+        books,
       },
     });
   } catch (error) {
