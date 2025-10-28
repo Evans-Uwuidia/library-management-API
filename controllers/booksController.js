@@ -19,14 +19,14 @@ const getAllBooks = async (req, res) => {
     queryStr = queryStr.replace(/\b(gte|gt|lte)\b/g, (match) => `$${match}`);
     // console.log(queryStr);
     const parsedQuery = JSON.parse(queryStr);
-    console.log(parsedQuery);
+    // console.log(parsedQuery);
 
     let query = Book.find(parsedQuery);
     console.log(query);
     //SORTING LOGIC
     if (req.query.sort) {
       const sortBy = req.query.sort.split(',').join(' ');
-      console.log(sortBy);
+      // console.log(sortBy);
       query = query.sort(sortBy);
       // console.log(query);
     } else {
@@ -35,6 +35,11 @@ const getAllBooks = async (req, res) => {
 
     //LIMITING FIELDS
     if (req.query.fields) {
+      const limitFields = req.query.fields.split(',').join(' ');
+      console.log(limitFields);
+      query = query.select(limitFields);
+    } else {
+      query = query.select('-__v');
     }
 
     const books = await query;

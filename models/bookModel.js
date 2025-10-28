@@ -16,6 +16,7 @@ const bookSchema = new mongoose.Schema({
   isbn: {
     type: Number,
     required: [true, 'ISBN is a required field.'],
+    select: false,
   },
   publishedDate: {
     type: String,
