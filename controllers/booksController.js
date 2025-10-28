@@ -42,6 +42,20 @@ const getAllBooks = async (req, res) => {
       query = query.select('-__v');
     }
 
+    //PAGINATION
+    const page = req.query.page * 1 || 1;
+    const limit = req.query.limit * 1 || 10;
+
+    const skip = (page - 1) * limit;
+    query = query.skip(skip).limit(limit);
+
+    if (req.query.page) {
+      const bookCount = await Book.countDocuments();
+      if (skip >= bookCount) {
+        throw new Error('This page is not found!');
+      }
+    }
+
     const books = await query;
 
     res.status(200).json({
