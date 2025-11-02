@@ -3,6 +3,10 @@ const booksController = require('../controllers/booksController.js');
 const router = express.Router();
 
 router
+  .route('/highest-rated')
+  .get(booksController.getHighestRated, booksController.getAllBooks);
+
+router
   .route('/')
   .get(booksController.getAllBooks)
   .post(booksController.createBook);

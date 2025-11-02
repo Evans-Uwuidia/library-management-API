@@ -1,20 +1,24 @@
 const Book = require('../models/bookModel.js');
-
+const getHighestRated = (req, res, next) => {
+  req.query.limit = '5';
+  req.query.sort = '-ratings';
+  next();
+};
 const getAllBooks = async (req, res) => {
   try {
     console.log(req.query);
     //Excluding properties that are not part of the book object.The properties are price, ratings, author, isbn, publishedDate title.
-    const excludeFieds = ['sort', 'page', 'limit', 'fields'];
+    // const excludeFieds = ['sort', 'page', 'limit', 'fields'];
 
-    const queryObj = { ...req.query };
+    // const queryObj = { ...req.query };
 
-    excludeFieds.forEach((el) => {
-      delete queryObj[el];
-    });
+    // excludeFieds.forEach((el) => {
+    //   delete queryObj[el];
+    // });
 
     // console.log(queryObj);
     // Advance filtering
-    let queryStr = JSON.stringify(queryObj);
+    let queryStr = JSON.stringify(req.query);
     console.log(queryStr);
     queryStr = queryStr.replace(/\b(gte|gt|lte)\b/g, (match) => `$${match}`);
     // console.log(queryStr);
@@ -43,13 +47,26 @@ const getAllBooks = async (req, res) => {
     }
 
     //PAGINATION
-    const page = req.query.page * 1 || 1;
-    const limit = req.query.limit * 1 || 10;
+    // const page = req.query.page * 1 || 1;
+    // const limit = req.query.limit * 1 || 10;
+    // const skip = (page - 1) * limit;
+    // query = query.skip(skip).limit(limit);
 
-    const skip = (page - 1) * limit;
-    query = query.skip(skip).limit(limit);
+    // if (req.query.page) {
+    //   const bookCount = await Book.countDocuments();
+    //   if (skip >= bookCount) {
+    //     throw new Error('This page is not found!');
+    //   }
+    // }
 
-    if (req.query.page) {
+    // PAGINATION
+    if (req.query.page || req.query.limit) {
+      const page = parseInt(req.query.page, 10) || 1;
+      const limit = parseInt(req.query.limit, 10) || 10;
+      const skip = (page - 1) * limit;
+
+      query = query.skip(skip).limit(limit);
+
       const bookCount = await Book.countDocuments();
       if (skip >= bookCount) {
         throw new Error('This page is not found!');
@@ -148,4 +165,5 @@ module.exports = {
   getBook,
   updateBook,
   deleteBook,
+  getHighestRated,
 };
