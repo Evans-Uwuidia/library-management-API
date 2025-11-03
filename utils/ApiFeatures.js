@@ -11,9 +11,8 @@ class ApiFeatures {
       /\b(gte|gt|lte)\b/g,
       (match) => `$${match}`
     );
-    // console.log(queryStr);
+
     const parsedQuery = JSON.parse(queryString);
-    // console.log(parsedQuery);
 
     this.query = this.query.find(parsedQuery);
     return this;
@@ -23,9 +22,8 @@ class ApiFeatures {
     //SORTING LOGIC
     if (this.queryStr.sort) {
       const sortBy = this.queryStr.sort.split(',').join(' ');
-      // console.log(sortBy);
+
       this.query = this.query.sort(sortBy);
-      // console.log(query);
     } else {
       this.query = this.query.sort('-publishedDate');
     }
